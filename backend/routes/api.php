@@ -1,17 +1,17 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\TranslateController;
+use App\Services\Translation\TranslationManager;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/health', function () {
-    $provider = config('translation.provider', env('TRANSLATION_PROVIDER', 'demo'));
-    $hasKey = filled(config('translation.api_key', env('TRANSLATION_API_KEY')));
-    $isDemo = $provider === 'demo' || ! $hasKey;
+Route::get('/health', function (TranslationManager $manager) {
+    $driver = $manager->driver();
 
     return response()->json([
         'status' => 'ok',
-        'provider' => $isDemo ? 'demo' : $provider,
-        'demo_mode' => $isDemo,
+        'provider' => $driver->name(),
+        'demo_mode' => $driver->isDemo(),
     ]);
 });
 
@@ -24,3 +24,5 @@ Route::prefix('auth')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
     });
 });
+
+Route::post('/translate/text', [TranslateController::class, 'translateText']);
