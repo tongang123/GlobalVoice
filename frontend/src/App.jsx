@@ -2,10 +2,15 @@ import { useEffect, useState } from 'react';
 import Navbar from './components/Navbar';
 import TextTranslator from './components/TextTranslator';
 import DocumentTranslator from './components/DocumentTranslator';
+import AdminDashboard from './components/AdminDashboard';
+import AuthModal from './components/AuthModal';
+import { useAuth } from './context/AuthContext';
 import { getHealth } from './api/client';
 
 export default function App() {
+  const { user, isAdmin, logout } = useAuth();
   const [activeTab, setActiveTab] = useState('text');
+  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [sourceLang, setSourceLang] = useState('en');
   const [targetLang, setTargetLang] = useState('km');
   const [tone, setTone] = useState('formal');
@@ -21,26 +26,39 @@ export default function App() {
       });
   }, []);
 
+  useEffect(() => {
+    if (activeTab === 'admin' && !isAdmin) {
+      setActiveTab('text');
+    }
+  }, [activeTab, isAdmin]);
+
+  const handleLogout = async () => {
+    await logout();
+    setActiveTab('text');
+  };
+
   return (
     <div className="app-shell">
       <Navbar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
-        user={null}
-        onOpenAuth={() => {}}
-        onLogout={() => {}}
+        user={user}
+        onOpenAuth={() => setAuthModalOpen(true)}
+        onLogout={handleLogout}
         demoMode={providerInfo.demoMode}
         provider={providerInfo.provider}
       />
 
       <main className="main-container">
-        <div className="hero-header">
-          <h1>Translate naturally across languages &amp; tones</h1>
-          <p>
-            Instant text, voice-to-text, and formatted .txt / .docx translation across English,
-            Khmer, Spanish, French, Chinese, and Japanese.
-          </p>
-        </div>
+        {activeTab !== 'admin' && (
+          <div className="hero-header">
+            <h1>Translate naturally across languages &amp; tones</h1>
+            <p>
+              Instant text, voice-to-text, and formatted .txt / .docx translation across English,
+              Khmer, Spanish, French, Chinese, and Japanese.
+            </p>
+          </div>
+        )}
 
         {activeTab === 'text' && (
           <TextTranslator
@@ -65,7 +83,11 @@ export default function App() {
             onProviderInfo={setProviderInfo}
           />
         )}
+
+        {activeTab === 'admin' && isAdmin && <AdminDashboard />}
       </main>
+
+      <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
     </div>
   );
 }
