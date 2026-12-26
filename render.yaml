@@ -1,9 +1,3 @@
-databases:
-  - name: translate-db
-    plan: free
-    databaseName: translate
-    user: translate_user
-
 services:
   - type: web
     name: translate-api
@@ -24,11 +18,9 @@ services:
       - key: LOG_CHANNEL
         value: stderr
       - key: DB_CONNECTION
-        value: pgsql
-      - key: DB_URL
-        fromDatabase:
-          name: translate-db
-          property: connectionString
+        value: sqlite
+      - key: DB_DATABASE
+        value: /var/www/html/database/database.sqlite
       - key: FRONTEND_URL
         sync: false
       - key: TRANSLATION_PROVIDER
