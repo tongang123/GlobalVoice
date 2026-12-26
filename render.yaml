@@ -27,7 +27,7 @@ services:
       - key: FRONTEND_URL
         sync: false
       - key: TRANSLATION_PROVIDER
-        value: demo
+        value: free
       - key: TRANSLATION_API_KEY
         sync: false
       - key: TRANSLATION_MODEL

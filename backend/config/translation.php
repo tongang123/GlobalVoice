@@ -5,12 +5,12 @@ return [
     |--------------------------------------------------------------------------
     | Active Translation Provider
     |--------------------------------------------------------------------------
-    | Supported: "demo", "gemini", "openai", "google"
-    | Plug in your own API key in backend/.env via TRANSLATION_PROVIDER and
-    | TRANSLATION_API_KEY. When TRANSLATION_API_KEY is empty (and strict is
-    | false), the app automatically falls back to "demo" mode.
+    | Supported: "free", "demo", "gemini", "openai", "google"
+    | "free" translates immediately with no API key via MyMemory.
+    | Plug in your own AI API key in backend/.env via TRANSLATION_PROVIDER and
+    | TRANSLATION_API_KEY (gemini / openai) for tone-aware AI translations.
     */
-    'provider' => env('TRANSLATION_PROVIDER', 'demo'),
+    'provider' => env('TRANSLATION_PROVIDER', 'free'),
     'api_key' => env('TRANSLATION_API_KEY', ''),
     'model' => env('TRANSLATION_MODEL', ''),
     'base_url' => env('TRANSLATION_BASE_URL', ''),

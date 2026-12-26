@@ -10,6 +10,7 @@ export LOG_CHANNEL="${LOG_CHANNEL:-stderr}"
 export CACHE_STORE="${CACHE_STORE:-file}"
 export SESSION_DRIVER="${SESSION_DRIVER:-file}"
 export DB_CONNECTION="${DB_CONNECTION:-sqlite}"
+export TRANSLATION_PROVIDER="${TRANSLATION_PROVIDER:-free}"
 export FRONTEND_URL="${FRONTEND_URL:-https://globalvoice-jade.vercel.app,https://globalvoice-tongang123.vercel.app}"
 
 if [ -z "${APP_KEY:-}" ]; then

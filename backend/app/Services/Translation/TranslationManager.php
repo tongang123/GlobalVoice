@@ -18,6 +18,10 @@ class TranslationManager
             return new DemoTranslationProvider();
         }
 
+        if ($provider === 'free') {
+            return new FreeTranslationProvider();
+        }
+
         if ($apiKey === '') {
             if ($strict) {
                 throw new RuntimeException("TRANSLATION_API_KEY is required for provider '{$provider}'.");

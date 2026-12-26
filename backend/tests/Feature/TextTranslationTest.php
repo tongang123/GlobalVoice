@@ -128,4 +128,33 @@ class TextTranslationTest extends TestCase
                 && ! str_contains($request->url(), 'key=');
         });
     }
+
+    public function test_free_provider_translates_via_mymemory_without_api_key(): void
+    {
+        config([
+            'translation.provider' => 'free',
+            'translation.api_key' => '',
+        ]);
+
+        Http::fake([
+            'api.mymemory.translated.net/*' => Http::response([
+                'responseStatus' => 200,
+                'responseData' => [
+                    'translatedText' => 'វិស្វករវ័យក្មេងម្នាក់',
+                ],
+            ], 200),
+        ]);
+
+        $this->postJson('/api/translate/text', [
+            'text' => 'A young engineer',
+            'source_lang' => 'en',
+            'target_lang' => 'km',
+            'tone' => 'formal',
+        ])->assertOk()
+            ->assertJson([
+                'translated_text' => 'វិស្វករវ័យក្មេងម្នាក់',
+                'provider' => 'free',
+                'demo_mode' => false,
+            ]);
+    }
 }
