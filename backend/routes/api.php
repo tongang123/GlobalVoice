@@ -26,3 +26,4 @@ Route::prefix('auth')->group(function () {
 });
 
 Route::post('/translate/text', [TranslateController::class, 'translateText']);
+Route::post('/translate/document', [TranslateController::class, 'translateDocument']);
