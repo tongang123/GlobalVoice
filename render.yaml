@@ -17,6 +17,10 @@ services:
         sync: false
       - key: LOG_CHANNEL
         value: stderr
+      - key: CACHE_STORE
+        value: file
+      - key: SESSION_DRIVER
+        value: file
       - key: DB_CONNECTION
         value: sqlite
       - key: DB_DATABASE
