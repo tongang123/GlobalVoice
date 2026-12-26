@@ -1,0 +1,19 @@
+# Dependencies
+/backend/vendor/
+/frontend/node_modules/
+/frontend/dist/
+
+# Environment & Local DB
+.env
+backend/.env
+frontend/.env
+*.sqlite
+*.sqlite-journal
+backend/database/database.sqlite
+
+# Tooling & Scratch
+composer.phar
+.superpowers/
+.DS_Store
+Thumbs.db
+*.log
