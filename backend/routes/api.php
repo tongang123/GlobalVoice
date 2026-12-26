@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AdminStatsController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\TranslateController;
 use App\Services\Translation\TranslationManager;
@@ -27,3 +28,7 @@ Route::prefix('auth')->group(function () {
 
 Route::post('/translate/text', [TranslateController::class, 'translateText']);
 Route::post('/translate/document', [TranslateController::class, 'translateDocument']);
+
+Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
+    Route::get('/stats', [AdminStatsController::class, 'index']);
+});
