@@ -12,6 +12,10 @@ class AuthController extends Controller
 {
     public function register(Request $request): JsonResponse
     {
+        if ($request->has('email') && is_string($request->input('email'))) {
+            $request->merge(['email' => strtolower(trim($request->input('email')))]);
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
@@ -20,7 +24,7 @@ class AuthController extends Controller
 
         $user = new User();
         $user->name = $validated['name'];
-        $user->email = strtolower($validated['email']);
+        $user->email = $validated['email'];
         $user->password = $validated['password'];
         $user->role = 'user';
         $user->save();

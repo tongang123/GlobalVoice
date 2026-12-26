@@ -16,6 +16,9 @@ return [
     'base_url' => env('TRANSLATION_BASE_URL', ''),
     'strict' => filter_var(env('TRANSLATION_STRICT', false), FILTER_VALIDATE_BOOL),
 
+    'admin_email' => env('ADMIN_EMAIL', 'admin@example.com'),
+    'admin_password' => env('ADMIN_PASSWORD', 'password123'),
+
     'languages' => [
         'en' => 'English',
         'km' => 'Khmer',

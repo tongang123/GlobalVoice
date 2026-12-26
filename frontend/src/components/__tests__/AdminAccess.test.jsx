@@ -84,4 +84,20 @@ describe('Admin-only visibility and dashboard', () => {
       expect(screen.getByText('admin@example.com')).toBeInTheDocument();
     });
   });
+
+  it('keeps stored auth token on transient 503 error and clears it only on 401', async () => {
+    api.getToken.mockReturnValue('valid-token');
+    const coldStartErr = new Error('Service Unavailable');
+    coldStartErr.status = 503;
+    api.getMe.mockRejectedValueOnce(coldStartErr);
+
+    render(
+      <AuthProvider>
+        <App />
+      </AuthProvider>
+    );
+
+    await waitFor(() => expect(api.getMe).toHaveBeenCalled());
+    expect(api.clearToken).not.toHaveBeenCalled();
+  });
 });

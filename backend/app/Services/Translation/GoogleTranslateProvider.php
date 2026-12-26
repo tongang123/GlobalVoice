@@ -36,9 +36,11 @@ class GoogleTranslateProvider implements TranslationProviderInterface
             return $texts;
         }
 
-        $response = Http::timeout(45)->post(
-            "https://translation.googleapis.com/language/translate/v2?key={$this->apiKey}",
-            [
+        $response = Http::withHeaders(['x-goog-api-key' => $this->apiKey])
+            ->timeout(45)
+            ->post(
+                'https://translation.googleapis.com/language/translate/v2',
+                [
                 'q' => array_values($texts),
                 'source' => $sourceLang,
                 'target' => $targetLang,

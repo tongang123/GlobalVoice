@@ -10,8 +10,11 @@ class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
-        $email = env('ADMIN_EMAIL', 'admin@example.com');
-        $password = env('ADMIN_PASSWORD', 'password123');
+        $rawEmail = trim((string) config('translation.admin_email', 'admin@example.com'));
+        $email = strtolower($rawEmail !== '' ? $rawEmail : 'admin@example.com');
+
+        $rawPassword = (string) config('translation.admin_password', 'password123');
+        $password = $rawPassword !== '' ? $rawPassword : 'password123';
 
         $admin = User::firstOrNew(['email' => $email]);
         if (! $admin->exists) {

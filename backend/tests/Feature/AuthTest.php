@@ -68,4 +68,33 @@ class AuthTest extends TestCase
             'password' => 'wrongpass',
         ])->assertStatus(401);
     }
+
+    public function test_register_rejects_duplicate_email_case_insensitively(): void
+    {
+        User::factory()->create(['email' => 'alice@example.com']);
+
+        $this->postJson('/api/auth/register', [
+            'name' => 'Alice Two',
+            'email' => 'Alice@Example.com',
+            'password' => 'secret1234',
+            'password_confirmation' => 'secret1234',
+        ])->assertStatus(422)
+            ->assertJsonValidationErrors(['email']);
+    }
+
+    public function test_admin_seeder_normalizes_uppercase_email_and_handles_empty_password(): void
+    {
+        config([
+            'translation.admin_email' => 'Admin@Example.com',
+            'translation.admin_password' => '',
+        ]);
+
+        $this->seed(\Database\Seeders\AdminUserSeeder::class);
+
+        $this->postJson('/api/auth/login', [
+            'email' => 'admin@example.com',
+            'password' => 'password123',
+        ])->assertOk()
+            ->assertJsonPath('user.role', 'admin');
+    }
 }

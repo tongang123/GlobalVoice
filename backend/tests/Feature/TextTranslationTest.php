@@ -122,5 +122,10 @@ class TextTranslationTest extends TestCase
                 'provider' => 'gemini',
                 'demo_mode' => false,
             ]);
+
+        Http::assertSent(function ($request) {
+            return $request->hasHeader('x-goog-api-key', 'test-gemini-key')
+                && ! str_contains($request->url(), 'key=');
+        });
     }
 }

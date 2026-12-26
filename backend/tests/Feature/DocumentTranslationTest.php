@@ -108,4 +108,65 @@ class DocumentTranslationTest extends TestCase
         ])->assertStatus(422)
             ->assertJsonStructure(['message']);
     }
+
+    public function test_rejects_non_utf8_txt_file_with_422(): void
+    {
+        $file = UploadedFile::fake()->createWithContent('latin1.txt', "\xFF\xFE\xC0\xAF invalid");
+
+        $this->postJson('/api/translate/document', [
+            'file' => $file,
+            'source_lang' => 'en',
+            'target_lang' => 'es',
+            'tone' => 'formal',
+        ])->assertStatus(422)
+            ->assertJsonValidationErrors(['file']);
+    }
+
+    public function test_rejects_docx_with_doctype_declaration(): void
+    {
+        $tmpPath = tempnam(sys_get_temp_dir(), 'test_doctype_').'.docx';
+        $zip = new ZipArchive();
+        $zip->open($tmpPath, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+        $zip->addFromString('word/document.xml', '<?xml version="1.0"?><!DOCTYPE foo [<!ENTITY xxe "boom">]><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Hi</w:t></w:r></w:p></w:body></w:document>');
+        $zip->close();
+        $file = new UploadedFile($tmpPath, 'xxe.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', null, true);
+
+        $this->postJson('/api/translate/document', [
+            'file' => $file,
+            'source_lang' => 'en',
+            'target_lang' => 'es',
+            'tone' => 'formal',
+        ])->assertStatus(422)
+            ->assertJsonValidationErrors(['file']);
+    }
+
+    public function test_docx_nested_paragraph_does_not_duplicate_text(): void
+    {
+        $tmpPath = tempnam(sys_get_temp_dir(), 'test_nested_').'.docx';
+        $zip = new ZipArchive();
+        $zip->open($tmpPath, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+        $zip->addFromString('word/document.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Hello</w:t></w:r><w:r><w:txbxContent><w:p><w:r><w:t>Thank you</w:t></w:r></w:p></w:txbxContent></w:r></w:p></w:body></w:document>');
+        $zip->close();
+        $file = new UploadedFile($tmpPath, 'nested.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', null, true);
+
+        $response = $this->post('/api/translate/document', [
+            'file' => $file,
+            'source_lang' => 'en',
+            'target_lang' => 'es',
+            'tone' => 'formal',
+        ]);
+
+        $response->assertOk();
+        $outTmp = tempnam(sys_get_temp_dir(), 'out_nested_').'.docx';
+        file_put_contents($outTmp, $response->streamedContent());
+        $outZip = new ZipArchive();
+        $outZip->open($outTmp);
+        $xml = $outZip->getFromName('word/document.xml');
+        $outZip->close();
+        @unlink($outTmp);
+
+        $this->assertStringContainsString('Buenos días', (string) $xml);
+        $this->assertStringContainsString('Muchas gracias', (string) $xml);
+        $this->assertSame(1, substr_count((string) $xml, 'Muchas gracias'));
+    }
 }

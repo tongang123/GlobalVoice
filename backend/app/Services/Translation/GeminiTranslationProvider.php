@@ -77,9 +77,11 @@ class GeminiTranslationProvider implements TranslationProviderInterface
     private function callGemini(string $prompt): string
     {
         $model = $this->model !== '' ? $this->model : 'gemini-2.5-flash';
-        $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$this->apiKey}";
+        $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
 
-        $response = Http::timeout(45)->post($url, [
+        $response = Http::withHeaders(['x-goog-api-key' => $this->apiKey])
+            ->timeout(45)
+            ->post($url, [
             'contents' => [
                 ['parts' => [['text' => $prompt]]],
             ],

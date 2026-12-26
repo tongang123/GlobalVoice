@@ -18,6 +18,8 @@ class DocumentTranslationService
 
     private const MAX_BATCH_ITEMS = 25;
 
+    private const MAX_DOCX_XML_BYTES = 20 * 1024 * 1024;
+
     public function __construct(
         private readonly TranslationManager $translationManager,
     ) {}
@@ -54,6 +56,12 @@ class DocumentTranslationService
         $content = file_get_contents($file->getRealPath());
         if ($content === false) {
             throw ValidationException::withMessages(['file' => ['Unable to read the uploaded text file.']]);
+        }
+
+        if (! mb_check_encoding($content, 'UTF-8')) {
+            throw ValidationException::withMessages([
+                'file' => ['The uploaded .txt file must be valid UTF-8 encoded text.'],
+            ]);
         }
 
         $charCount = mb_strlen($content);
@@ -118,10 +126,29 @@ class DocumentTranslationService
             }
             $opened = true;
 
+            $stat = $zip->statName('word/document.xml');
+            if ($stat === false) {
+                throw ValidationException::withMessages([
+                    'file' => ['The uploaded .docx file is missing word/document.xml.'],
+                ]);
+            }
+
+            if (($stat['size'] ?? 0) > self::MAX_DOCX_XML_BYTES) {
+                throw ValidationException::withMessages([
+                    'file' => ['The uploaded .docx XML content exceeds the maximum safe size limit.'],
+                ]);
+            }
+
             $xmlContent = $zip->getFromName('word/document.xml');
             if ($xmlContent === false) {
                 throw ValidationException::withMessages([
                     'file' => ['The uploaded .docx file is missing word/document.xml.'],
+                ]);
+            }
+
+            if (preg_match('/<!(?:DOCTYPE|ENTITY)\b/i', $xmlContent) === 1) {
+                throw ValidationException::withMessages([
+                    'file' => ['The uploaded .docx contains disallowed XML declarations.'],
                 ]);
             }
 
@@ -155,11 +182,24 @@ class DocumentTranslationService
                     $combined = '';
                     $nodes = [];
                     foreach ($textNodes as $tNode) {
+                        // Skip <w:t> nodes belonging to nested <w:p> (e.g. text boxes)
+                        $ancestor = $tNode->parentNode;
+                        while ($ancestor !== null && $ancestor !== $paragraph) {
+                            if ($ancestor->localName === 'p' && $ancestor->namespaceURI === 'http://schemas.openxmlformats.org/wordprocessingml/2006/main') {
+                                $ancestor = null;
+                                break;
+                            }
+                            $ancestor = $ancestor->parentNode;
+                        }
+                        if ($ancestor !== $paragraph) {
+                            continue;
+                        }
+
                         $combined .= $tNode->nodeValue;
                         $nodes[] = $tNode;
                     }
 
-                    if (trim($combined) === '') {
+                    if ($nodes === [] || trim($combined) === '') {
                         continue;
                     }
 

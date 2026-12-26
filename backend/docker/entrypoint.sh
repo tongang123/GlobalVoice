@@ -3,9 +3,9 @@ set -e
 
 PORT="${PORT:-8080}"
 
-# Configure Apache to listen on Render's dynamic $PORT
-sed -ri "s/Listen 80/Listen ${PORT}/g" /etc/apache2/ports.conf
-sed -ri "s/<VirtualHost \*:80>/<VirtualHost *:${PORT}>/g" /etc/apache2/sites-available/000-default.conf
+# Configure Apache to listen on Render's dynamic $PORT (idempotent across restarts)
+sed -ri "s/^Listen [0-9]+/Listen ${PORT}/g" /etc/apache2/ports.conf
+sed -ri "s/<VirtualHost \*:[0-9]+>/<VirtualHost *:${PORT}>/g" /etc/apache2/sites-available/000-default.conf
 
 php artisan config:clear
 php artisan config:cache

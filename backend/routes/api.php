@@ -17,8 +17,8 @@ Route::get('/health', function (TranslationManager $manager) {
 });
 
 Route::prefix('auth')->group(function () {
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:20,1');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:20,1');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
@@ -26,8 +26,8 @@ Route::prefix('auth')->group(function () {
     });
 });
 
-Route::post('/translate/text', [TranslateController::class, 'translateText']);
-Route::post('/translate/document', [TranslateController::class, 'translateDocument']);
+Route::post('/translate/text', [TranslateController::class, 'translateText'])->middleware('throttle:60,1');
+Route::post('/translate/document', [TranslateController::class, 'translateDocument'])->middleware('throttle:20,1');
 
 Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
     Route::get('/stats', [AdminStatsController::class, 'index']);

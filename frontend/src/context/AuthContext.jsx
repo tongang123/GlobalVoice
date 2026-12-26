@@ -26,9 +26,11 @@ export function AuthProvider({ children }) {
       .then((res) => {
         setUser(res.user);
       })
-      .catch(() => {
-        clearToken();
-        setUser(null);
+      .catch((err) => {
+        if (err?.status === 401) {
+          clearToken();
+          setUser(null);
+        }
       })
       .finally(() => {
         setLoading(false);

@@ -12,6 +12,9 @@ RUN apt-get update && apt-get install -y \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
 
+# Allow 5 MB document uploads and multi-batch translation timeouts on Render
+RUN printf "upload_max_filesize=8M\npost_max_size=10M\nmax_execution_time=120\n" > /usr/local/etc/php/conf.d/uploads.ini
+
 # Point Apache DocumentRoot to Laravel's public/ directory
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
