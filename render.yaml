@@ -1,0 +1,43 @@
+databases:
+  - name: translate-db
+    plan: free
+    databaseName: translate
+    user: translate_user
+
+services:
+  - type: web
+    name: translate-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_NAME
+        value: LinguaFlow
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: translate-db
+          property: connectionString
+      - key: FRONTEND_URL
+        sync: false
+      - key: TRANSLATION_PROVIDER
+        value: demo
+      - key: TRANSLATION_API_KEY
+        sync: false
+      - key: TRANSLATION_MODEL
+        value: ""
+      - key: ADMIN_EMAIL
+        value: admin@example.com
+      - key: ADMIN_PASSWORD
+        sync: false
