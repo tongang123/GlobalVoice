@@ -3,7 +3,6 @@ services:
     name: translate-api
     runtime: docker
     plan: free
-    rootDir: backend
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     envVars:
