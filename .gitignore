@@ -17,3 +17,6 @@ composer.phar
 .DS_Store
 Thumbs.db
 *.log
+.neon
+node_modules/
+.env.local

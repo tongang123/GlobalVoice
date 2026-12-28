@@ -30,7 +30,7 @@ d:\Translate\
 
 ```powershell
 cd backend
-php artisan migrate
+php artisan migrate --database=pgsql_direct
 php artisan db:seed --class=AdminUserSeeder
 php artisan serve
 ```
@@ -91,15 +91,15 @@ git remote add origin https://github.com/<your-username>/<your-repo>.git
 git push -u origin master
 ```
 
-### Step 2: Deploy Laravel Backend to Render
+### Step 2: Deploy Laravel Backend to Render (with Neon PostgreSQL)
 
 1. Go to [Render Dashboard](https://dashboard.render.com/) -> **New +** -> **Blueprint**.
-2. Connect your GitHub repository — Render will automatically read `render.yaml` and create:
-   - `translate-api` (Docker Web Service from `backend/Dockerfile`)
-   - `translate-db` (PostgreSQL database)
+2. Connect your GitHub repository — Render will automatically read `render.yaml` and create the `translate-api` Docker Web Service.
 3. Set your environment variables on Render:
+   - `DATABASE_URL`: your Neon **pooled** connection string (`-pooler` hostname) for app queries
+   - `DATABASE_URL_UNPOOLED`: your Neon **direct** connection string (no `-pooler`) for `php artisan migrate --database=pgsql_direct --force`
    - `ADMIN_PASSWORD`: choose a strong admin password
-   - `TRANSLATION_PROVIDER` & `TRANSLATION_API_KEY`: your chosen provider and API key (or keep `demo` to test)
+   - `TRANSLATION_PROVIDER` & `TRANSLATION_API_KEY`: your chosen provider and API key (or keep `free`/`demo` to test)
    - `FRONTEND_URL`: leave blank for now, then paste your Vercel URL after Step 3
 4. Note your live Render API URL, e.g. `https://translate-api-xxxx.onrender.com`.
 

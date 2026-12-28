@@ -1,7 +1,6 @@
 FROM php:8.2-apache
 
-# Install system dependencies and PHP extensions not already built into php:8.2-apache
-# (pdo, pdo_sqlite, dom, xml, fileinfo, openssl, and curl are already compiled into php:8.2-apache)
+# Install system dependencies and PHP extensions (including pdo_pgsql for PostgreSQL)
 RUN apt-get update && apt-get install -y \
     git \
     unzip \

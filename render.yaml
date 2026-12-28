@@ -21,9 +21,13 @@ services:
       - key: SESSION_DRIVER
         value: file
       - key: DB_CONNECTION
-        value: sqlite
-      - key: DB_DATABASE
-        value: /var/www/html/database/database.sqlite
+        value: pgsql
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
+      - key: DB_SSLMODE
+        value: require
       - key: FRONTEND_URL
         sync: false
       - key: TRANSLATION_PROVIDER
