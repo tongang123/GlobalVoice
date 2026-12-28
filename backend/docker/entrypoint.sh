@@ -14,9 +14,26 @@ export DB_SSLMODE="${DB_SSLMODE:-require}"
 export TRANSLATION_PROVIDER="${TRANSLATION_PROVIDER:-free}"
 export FRONTEND_URL="${FRONTEND_URL:-https://globalvoice-jade.vercel.app,https://globalvoice-tongang123.vercel.app}"
 
-if [ -z "${APP_KEY:-}" ]; then
-  export APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')"
-fi
+# Ensure APP_KEY is a valid 32-byte AES-256-CBC key (prevents 500 errors if Render APP_KEY is blank or malformed)
+export APP_KEY="$(php -r '
+$k = getenv("APP_KEY") ?: "";
+if (str_starts_with($k, "base64:")) {
+    $decoded = base64_decode(substr($k, 7), true);
+    if ($decoded !== false && strlen($decoded) === 32) {
+        echo $k;
+        exit(0);
+    }
+} elseif (strlen($k) === 32) {
+    echo $k;
+    exit(0);
+}
+if ($k !== "") {
+    fwrite(STDERR, "WARNING: APP_KEY is not a valid 32-byte Laravel key; deriving a deterministic 32-byte base64 key.\n");
+    echo "base64:" . base64_encode(hash("sha256", $k, true));
+} else {
+    echo "base64:" . base64_encode(random_bytes(32));
+}
+')"
 
 # Configure Apache to listen on Render's dynamic $PORT (idempotent across restarts)
 sed -ri "s/^Listen [0-9]+/Listen ${PORT}/g" /etc/apache2/ports.conf
